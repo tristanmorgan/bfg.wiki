@@ -10,7 +10,7 @@ The initial parser takes a stream of characters and converts them to an array of
 
 ## Simple Zero
 
-A common code snippet used in BF is setting the current cell to zero, "[-]". There are variation of this, one looping by subtracting one from the cell until zero and the other adding. Both potentially wrapping the integer value past the maximum/minimum value to eventually come back to zero. I decided both are functionally equivalent so I treat them both as "just set the value to zero". 
+A common code snippet used in BF is setting the current cell to zero, `[-]`. There are variation of this, one looping by subtracting one from the cell until zero and the other adding. Both potentially wrapping the integer value past the maximum/minimum value to eventually come back to zero. I decided both are functionally equivalent so I treat them both as "just set the value to zero". 
 
 ## Combining Instructions
 
@@ -18,7 +18,7 @@ As alluded earlier, the next optimisation was to combine repeated instructions a
 
 ## Complex Instructions
 
-The next step for finding areas of improvement was to take existing BF code and analyse it for common patterns. Out of that was a new instruction internally called "move", it takes the data from one cell and moves it by an offset. This has two variations where a decrement instruction was at the start of the loop and alternatively at the end ("[->>+<<]" vs "[>>+<<-]"). Again, functionally the result is the same. Later another common patter was discovered was what I called a skip instruction where the code looks through a series of values to stop on the first zeroed one "[>]".
+The next step for finding areas of improvement was to take existing BF code and analyse it for common patterns. Out of that was a new instruction internally called "move", it takes the data from one cell and moves it by an offset. This has two variations where a decrement instruction was at the start of the loop and alternatively at the end (`[->>+<<]` vs `[>>+<<-]`). Again, functionally the result is the same. Later another common patter was discovered was what I called a skip instruction where the code looks through a series of values to stop on the first zeroed one `[>]`.
 
 ## Performance Analysis
 
@@ -26,4 +26,8 @@ running benchmarks on different version of the code I discovered areas of improv
 
 ## One more instruction
 
-The last common pattern was identified as a fixed multiplication instruction. Where similar to the move instruction, for each decrement of the source cell another was incremented multiple times by a fixed amount "[->>++++<<]". this too had an alternative where the decrement was at either the start or end "[>>++++<<-]". This instruction required a second operand so I leveraged a following "noop" instruction to store it. 
+The last common pattern was identified as a fixed multiplication instruction. Where similar to the move instruction, for each decrement of the source cell another was incremented multiple times by a fixed amount `[->>++++<<]`. this too had an alternative where the decrement was at either the start or end `[>>++++<<-]`. This instruction required a second operand so I leveraged a following "noop" instruction to store it. 
+
+## Dead code removal
+
+Probably without a real-world performance improvement is dropping dead code from the output of the instruction parsing stage. Often a loop block is used to store comments in BF knowing that any characters within will never be interpreted during runtime. Identifying these comment blocks isn't always trivial but if a block starts directly after a cell being zeroed out then they could be skipped. To validate all the optimisations I kept a branch called no_optimisation updated to test a performance comparison and the correct operation of the optimised version.
