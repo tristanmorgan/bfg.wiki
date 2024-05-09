@@ -20,3 +20,10 @@ As alluded earlier, the next optimisation was to combine repeated instructions a
 
 The next step for finding areas of improvement was to take existing BF code and analyse it for common patterns. Out of that was a new instruction internally called "move", it takes the data from one cell and moves it by an offset. This has two variations where a decrement instruction was at the start of the loop and alternatively at the end ("[->>+<<]" vs "[>>+<<-]"). Again, functionally the result is the same. Later another common patter was discovered was what I called a skip instruction where the code looks through a series of values to stop on the first zeroed one "[>]".
 
+## Performance Analysis
+
+running benchmarks on different version of the code I discovered areas of improvement around the I/O buffering and realised the zero instruction could be extended to be a blind set instruction. It didn't need to look at the existing data value before setting it and this allowed combining increment and decrement instructions that followed a know zero point (such as exiting a loop) could also be treated as a "just set the value" stye of instruction.
+
+## One more instruction
+
+The last common pattern was identified as a fixed multiplication instruction. Where similar to the move instruction, for each decrement of the source cell another was incremented multiple times by a fixed amount "[->>++++<<]". this too had an alternative where the decrement was at either the start or end "[>>++++<<-]". This instruction required a second operand so I leveraged a following "noop" instruction to store it. 
